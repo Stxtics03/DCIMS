@@ -1,0 +1,44 @@
+-- =============================================================
+-- DCIMS — Oracle SQL — 01_sequences.sql
+-- Creates all primary key sequences
+-- =============================================================
+
+-- Drop sequences if they exist (for re-run safety)
+BEGIN
+  FOR s IN (SELECT sequence_name FROM user_sequences
+            WHERE sequence_name IN (
+              'USERS_SEQ','DC_SEQ','RACK_SEQ','NODE_SEQ','SLA_SEQ',
+              'BREACH_SEQ','SNAPSHOT_SEQ','INCIDENT_SEQ','INCLOG_SEQ',
+              'HISTORY_SEQ','AUDIT_SEQ'
+            ))
+  LOOP
+    EXECUTE IMMEDIATE 'DROP SEQUENCE ' || s.sequence_name;
+  END LOOP;
+END;
+/
+
+-- Users
+CREATE SEQUENCE USERS_SEQ    START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
+-- Datacenters
+CREATE SEQUENCE DC_SEQ       START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
+-- Racks
+CREATE SEQUENCE RACK_SEQ     START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
+-- Nodes
+CREATE SEQUENCE NODE_SEQ     START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
+-- SLAs
+CREATE SEQUENCE SLA_SEQ      START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
+-- SLA Breaches
+CREATE SEQUENCE BREACH_SEQ   START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
+-- Config Snapshots
+CREATE SEQUENCE SNAPSHOT_SEQ START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
+-- Incidents
+CREATE SEQUENCE INCIDENT_SEQ START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
+-- Incident Log
+CREATE SEQUENCE INCLOG_SEQ   START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
+-- Capacity History
+CREATE SEQUENCE HISTORY_SEQ  START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
+-- Audit Trail
+CREATE SEQUENCE AUDIT_SEQ    START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
+
+COMMIT;
+SELECT 'Sequences created successfully' AS status FROM DUAL;

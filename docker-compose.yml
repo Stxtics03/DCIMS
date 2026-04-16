@@ -1,0 +1,71 @@
+version: "3.9"
+
+# =============================================================
+# DCIMS — Docker Compose
+# Provides: Oracle 21c XE + Hardhat local node
+# Supabase is hosted — no Docker container needed.
+# =============================================================
+
+services:
+
+  # ── Oracle Database 21c XE ──────────────────────────────────
+  oracle-xe:
+    image: container-registry.oracle.com/database/express:21.3.0-xe
+    container_name: dcims-oracle
+    ports:
+      - "1521:1521"    # SQL*Net
+      - "5500:5500"    # Enterprise Manager Express (optional)
+    environment:
+      ORACLE_PWD: ${ORACLE_PASSWORD:-DCIMSPassword123}
+      ORACLE_CHARACTERSET: AL32UTF8
+    volumes:
+      - oracle_data:/opt/oracle/oradata
+      - ./oracle:/docker-entrypoint-initdb.d:ro  # auto-runs SQL scripts
+    healthcheck:
+      test: ["CMD", "sqlplus", "-s", "/nolog", "<<< 'conn sys/${ORACLE_PASSWORD:-DCIMSPassword123}@localhost:1521/XEPDB1 as sysdba\nexit'"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
+
+  # ── Hardhat Local Ethereum Node ─────────────────────────────
+  hardhat-node:
+    image: node:20-alpine
+    container_name: dcims-hardhat
+    working_dir: /app
+    ports:
+      - "8545:8545"
+    volumes:
+      - ./blockchain:/app:rw
+      - hardhat_modules:/app/node_modules
+    command: sh -c "npm install --silent && npx hardhat node --hostname 0.0.0.0"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8545"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Express API Server ──────────────────────────────────────
+  # Uncomment to run server in Docker too (alternative to npm run dev)
+  # api-server:
+  #   image: node:20-alpine
+  #   container_name: dcims-api
+  #   working_dir: /app
+  #   ports:
+  #     - "4000:4000"
+  #   env_file: .env
+  #   volumes:
+  #     - ./server:/app:rw
+  #     - server_modules:/app/node_modules
+  #   command: sh -c "npm install --silent && npm run dev"
+  #   depends_on:
+  #     oracle-xe:
+  #       condition: service_healthy
+
+volumes:
+  oracle_data:
+    driver: local
+  hardhat_modules:
+    driver: local
+  # server_modules:
+  #   driver: local
